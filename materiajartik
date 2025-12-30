@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Dekomposisi</title>
+    <!-- Memuat Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Mengatur font Inter sebagai default */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Warna latar belakang lembut */
+        }
+        /* Styling untuk tombol tugas utama */
+        .task-button {
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .task-button:hover:not(.completed) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        .task-button.completed {
+            background-color: #d1fae5; /* Warna hijau muda untuk selesai */
+            color: #065f46; /* Warna teks hijau gelap */
+            border-color: #34d399; /* Warna border hijau */
+            cursor: not-allowed; /* Kursor tidak diizinkan */
+        }
+        .task-button.completed .checkmark {
+            display: inline-block; /* Tampilkan tanda centang */
+        }
+        .checkmark {
+            display: none; /* Sembunyikan tanda centang secara default */
+            margin-left: 8px;
+            font-size: 1.2em;
+        }
+        /* Styling untuk tombol detail tugas */
+        .detail-button {
+            background-color: #6366f1; /* Warna ungu */
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: background-color 0.2s ease-in-out;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .detail-button:hover {
+            background-color: #4f46e5; /* Warna ungu lebih gelap saat hover */
+        }
+        .detail-button:disabled {
+            background-color: #a7a7a7;
+            cursor: not-allowed;
+        }
+        /* Styling untuk area detail */
+        .task-details {
+            background-color: #e0f2fe; /* Warna biru muda */
+            border-left: 4px solid #38b2ac; /* Border kiri teal */
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 0.95em;
+            color: #2c5282; /* Warna teks biru gelap */
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white p-8 rounded-xl shadow-2xl max-w-2xl w-full text-center border border-gray-200">
+        <h1 class="text-4xl font-extrabold text-gray-800 mb-6">Belajar Dekomposisi</h1>
+        <p class="text-lg text-gray-600 mb-8">
+            Dekomposisi adalah cara memecah masalah besar menjadi bagian-bagian kecil yang lebih mudah diselesaikan.
+            Mari kita coba membersihkan kamar yang berantakan ini!
+        </p>
+
+        <!-- Area masalah utama -->
+        <div id="room-status" class="text-6xl mb-8">
+            🧹
+        </div>
+        <p id="room-message" class="text-xl font-semibold text-red-600 mb-8">
+            Kamar berantakan!
+        </p>
+
+        <!-- Bagian-bagian masalah yang didekomposisi -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="flex flex-col items-center">
+                <button id="task1" class="task-button bg-blue-100 text-blue-800 py-4 px-6 rounded-lg font-bold text-lg border-2 border-blue-300 w-full flex items-center justify-center">
+                    Rapikan Tempat Tidur <span class="checkmark">✅</span>
+                </button>
+                <button id="detail-task1" class="detail-button">Detailkan Tugas ✨</button>
+                <div id="details-task1" class="task-details hidden w-full mt-4"></div>
+            </div>
+
+            <div class="flex flex-col items-center">
+                <button id="task2" class="task-button bg-yellow-100 text-yellow-800 py-4 px-6 rounded-lg font-bold text-lg border-2 border-yellow-300 w-full flex items-center justify-center">
+                    Bersihkan Meja Belajar <span class="checkmark">✅</span>
+                </button>
+                <button id="detail-task2" class="detail-button">Detailkan Tugas ✨</button>
+                <div id="details-task2" class="task-details hidden w-full mt-4"></div>
+            </div>
+
+            <div class="flex flex-col items-center">
+                <button id="task3" class="task-button bg-purple-100 text-purple-800 py-4 px-6 rounded-lg font-bold text-lg border-2 border-purple-300 w-full flex items-center justify-center">
+                    Sapu Lantai <span class="checkmark">✅</span>
+                </button>
+                <button id="detail-task3" class="detail-button">Detailkan Tugas ✨</button>
+                <div id="details-task3" class="task-details hidden w-full mt-4"></div>
+            </div>
+        </div>
+
+        <!-- Tombol reset -->
+        <button id="reset-button" class="bg-gray-200 text-gray-700 py-3 px-8 rounded-lg font-bold text-lg hover:bg-gray-300 transition-colors duration-200 shadow-md">
+            Mulai Ulang
+        </button>
+    </div>
+
+    <script>
+        // Mendapatkan elemen-elemen HTML
+        const task1Button = document.getElementById('task1');
+        const task2Button = document.getElementById('task2');
+        const task3Button = document.getElementById('task3');
+        const resetButton = document.getElementById('reset-button');
+        const roomStatus = document.getElementById('room-status');
+        const roomMessage = document.getElementById('room-message');
+
+        const detailTask1Button = document.getElementById('detail-task1');
+        const detailTask2Button = document.getElementById('detail-task2');
+        const detailTask3Button = document.getElementById('detail-task3');
+
+        const detailsTask1Div = document.getElementById('details-task1');
+        const detailsTask2Div = document.getElementById('details-task2');
+        const detailsTask3Div = document.getElementById('details-task3');
+
+        // Variabel untuk melacak status setiap tugas
+        let isBedMade = false;
+        let isDeskClean = false;
+        let isFloorSwept = false;
+
+        /**
+         * Fungsi untuk memperbarui status kamar berdasarkan tugas yang diselesaikan.
+         * Jika semua tugas selesai, kamar akan dianggap bersih.
+         */
+        function updateRoomStatus() {
+            // Memeriksa apakah semua tugas telah selesai
+            if (isBedMade && isDeskClean && isFloorSwept) {
+                roomStatus.textContent = '✨'; // Emoji kamar bersih
+                roomMessage.textContent = 'Kamar bersih dan rapi! Hebat!';
+                roomMessage.classList.remove('text-red-600');
+                roomMessage.classList.add('text-green-600');
+            } else {
+                roomStatus.textContent = '🧹'; // Emoji kamar berantakan
+                roomMessage.classList.remove('text-green-600');
+                roomMessage.classList.add('text-red-600');
+                roomMessage.textContent = 'Kamar berantakan!';
+            }
+        }
+
+        /**
+         * Fungsi untuk menandai tugas sebagai selesai dan memperbarui UI.
+         * @param {HTMLElement} button - Tombol tugas yang diklik.
+         * @param {string} taskName - Nama tugas (misal: 'bed', 'desk', 'floor').
+         */
+        function completeTask(button, taskName) {
+            // Hanya izinkan penyelesaian tugas jika belum selesai
+            if (!button.classList.contains('completed')) {
+                button.classList.add('completed'); // Tambahkan kelas 'completed'
+                button.disabled = true; // Nonaktifkan tombol setelah selesai
+
+                // Atur status tugas menjadi true
+                if (taskName === 'bed') {
+                    isBedMade = true;
+                } else if (taskName === 'desk') {
+                    isDeskClean = true;
+                } else if (taskName === 'floor') {
+                    isFloorSwept = true;
+                }
+
+                updateRoomStatus(); // Perbarui status kamar
+            }
+        }
+
+        /**
+         * Fungsi untuk mereset semua tugas ke keadaan awal.
+         */
+        function resetTasks() {
+            // Reset status tugas
+            isBedMade = false;
+            isDeskClean = false;
+            isFloorSwept = false;
+
+            // Hapus kelas 'completed' dan aktifkan kembali tombol tugas utama
+            task1Button.classList.remove('completed');
+            task1Button.disabled = false;
+            task2Button.classList.remove('completed');
+            task2Button.disabled = false;
+            task3Button.classList.remove('completed');
+            task3Button.disabled = false;
+
+            // Sembunyikan dan kosongkan detail tugas
+            detailsTask1Div.classList.add('hidden');
+            detailsTask1Div.innerHTML = '';
+            detailsTask2Div.classList.add('hidden');
+            detailsTask2Div.innerHTML = '';
+            detailsTask3Div.classList.add('hidden');
+            detailsTask3Div.innerHTML = '';
+
+            // Aktifkan kembali tombol detail
+            detailTask1Button.disabled = false;
+            detailTask2Button.disabled = false;
+            detailTask3Button.disabled = false;
+
+            updateRoomStatus(); // Perbarui status kamar ke awal
+        }
+
+        /**
+         * Fungsi untuk memanggil Gemini API dan menghasilkan detail tugas.
+         * Menggunakan exponential backoff untuk retry API calls.
+         * @param {string} taskName - Nama tugas yang akan didetailkan.
+         * @param {HTMLElement} detailsDiv - Elemen div untuk menampilkan detail.
+         * @param {HTMLElement} detailButton - Tombol detail yang memicu panggilan.
+         */
+        async function generateTaskDetails(taskName, detailsDiv, detailButton) {
+            detailsDiv.classList.remove('hidden');
+            detailsDiv.innerHTML = '<div class="loading-spinner"></div> Memuat detail...';
+            detailButton.disabled = true; // Nonaktifkan tombol saat memuat
+
+            let chatHistory = [];
+            const prompt = `Berikan 3-5 langkah detail untuk '${taskName}' dalam bahasa Indonesia, cocok untuk siswa SMP. Format sebagai daftar bernomor.`;
+            chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+
+            const payload = { contents: chatHistory };
+            const apiKey = ""; // API Key akan disediakan oleh Canvas
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            let retries = 0;
+            const maxRetries = 5;
+            let delay = 1000; // 1 second
+
+            while (retries < maxRetries) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 429) { // Too Many Requests
+                            retries++;
+                            await new Promise(res => setTimeout(res, delay));
+                            delay *= 2; // Exponential backoff
+                            continue;
+                        }
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    if (result.candidates && result.candidates.length > 0 &&
+                        result.candidates[0].content && result.candidates[0].content.parts &&
+                        result.candidates[0].content.parts.length > 0) {
+                        const text = result.candidates[0].content.parts[0].text;
+                        detailsDiv.innerHTML = `<strong>Langkah-langkah detail:</strong><br>${text.replace(/\n/g, '<br>')}`;
+                    } else {
+                        detailsDiv.innerHTML = 'Gagal mendapatkan detail. Coba lagi.';
+                    }
+                    break; // Exit loop on success
+                } catch (error) {
+                    detailsDiv.innerHTML = `Terjadi kesalahan: ${error.message}. Coba lagi.`;
+                    console.error("Error calling Gemini API:", error);
+                    break; // Exit loop on unrecoverable error
+                }
+            }
+            detailButton.disabled = false; // Aktifkan kembali tombol setelah selesai
+        }
+
+        // Menambahkan event listener untuk setiap tombol tugas utama
+        task1Button.addEventListener('click', () => completeTask(task1Button, 'bed'));
+        task2Button.addEventListener('click', () => completeTask(task2Button, 'desk'));
+        task3Button.addEventListener('click', () => completeTask(task3Button, 'floor'));
+
+        // Menambahkan event listener untuk tombol detail tugas
+        detailTask1Button.addEventListener('click', () => generateTaskDetails('Rapikan Tempat Tidur', detailsTask1Div, detailTask1Button));
+        detailTask2Button.addEventListener('click', () => generateTaskDetails('Bersihkan Meja Belajar', detailsTask2Div, detailTask2Button));
+        detailTask3Button.addEventListener('click', () => generateTaskDetails('Sapu Lantai', detailsTask3Div, detailTask3Button));
+
+        // Menambahkan event listener untuk tombol reset
+        resetButton.addEventListener('click', resetTasks);
+
+        // Inisialisasi status kamar saat halaman dimuat
+        window.onload = updateRoomStatus;
+    </script>
+</body>
+</html>
